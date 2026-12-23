@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>閱記 — 個人閱讀書誌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-subtle: #f1ede5;
+      --text: #181614;
+      --text-secondary: #4a453f;
+      --text-muted: #7a736a;
+      --border: #e2dcd0;
+      --border-strong: #cfc6b6;
+      --accent: #8c4f2e;
+      --accent-hover: #703e23;
+      --accent-soft: #f3e9e2;
+      --star: #c27824;
+      --star-empty: #ddd6c8;
+      --danger: #a63434;
+      --danger-soft: #f8e8e8;
+      --shadow-sm: 0 1px 3px rgba(24, 22, 20, 0.04), 0 4px 12px rgba(24, 22, 20, 0.03);
+      --shadow-md: 0 14px 36px rgba(24, 22, 20, 0.08);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #12110f;
+      --surface: #1b1916;
+      --surface-subtle: #24211d;
+      --text: #efeae1;
+      --text-secondary: #c9c1b5;
+      --text-muted: #8f887e;
+      --border: #2e2a25;
+      --border-strong: #423c35;
+      --accent: #d4966e;
+      --accent-hover: #e2aa85;
+      --accent-soft: #2c221b;
+      --star: #e3a352;
+      --star-empty: #3a342c;
+      --danger: #df7272;
+      --danger-soft: #311f1f;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* 頂部導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 15px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn.square {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* 數據儀表板 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .stat-unit {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: 5px;
+    }
+
+    /* 雙欄主版面 */
+    .layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-subtitle {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .cancel-edit {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: none;
+      text-decoration: underline;
+    }
+
+    .cancel-edit:hover {
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 96px;
+    }
+
+    /* 星星評分選擇器 */
+    .star-picker {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      color: var(--star-empty);
+      cursor: pointer;
+      padding: 2px;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .star-btn.active {
+      color: var(--star);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .star-label {
+      margin-left: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+      margin-top: 4px;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    /* 評分排行榜 */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .rank-item:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .rank-num {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .rank-item.top-1 .rank-num {
+      color: var(--accent);
+    }
+
+    .rank-info {
+      min-width: 0;
+    }
+
+    .rank-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-bar-track {
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      background: var(--star);
+      border-radius: 99px;
+    }
+
+    .rank-score {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--star);
+      white-space: nowrap;
+    }
+
+    .rank-empty {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    /* 右側工具列 */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-top {
+      display: grid;
+      grid-template-columns: 1fr 165px;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding: 10px 14px 10px 38px !important;
+      background: var(--surface) !important;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sort-select {
+      background: var(--surface) !important;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* 書單卡片 */
+    .book-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.25s ease;
+      scroll-margin-top: 96px;
+    }
+
+    .book-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .book-card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .category-tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+
+    .card-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .card-stars .filled {
+      color: var(--star);
+    }
+
+    .card-stars .empty {
+      color: var(--star-empty);
+    }
+
+    .card-stars .score-num {
+      margin-left: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .book-title {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .book-author {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .book-review {
+      background: var(--surface-subtle);
+      border-left: 2px solid var(--accent);
+      padding: 13px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    .action-btn.delete:hover {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* 留言板區塊 */
+    .comments-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+
+    .comments-section.open {
+      display: block;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .comment-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      position: relative;
+    }
+
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .comment-body {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+    }
+
+    .comment-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      padding: 2px 4px;
+    }
+
+    .comment-del:hover {
+      color: var(--danger);
+    }
+
+    .comment-form {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .comment-form input {
+      padding: 8px 11px;
+      font-size: 0.85rem;
+    }
+
+    .comment-submit {
+      padding: 8px 14px;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+    }
+
+    .comment-submit:hover {
+      opacity: 0.85;
+    }
+
+    .comment-empty {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* 空狀態 */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+
+    /* 提示訊息 Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #importInput {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .toolbar-top {
+        grid-template-columns: 1fr;
+      }
+      .comment-form {
+        grid-template-columns: 1fr;
+      }
+      .topbar-actions .btn-text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>閱記</h1>
+        <span>Reading Journal</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="exportBtn" title="匯出書單備份">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="btn-text">匯出</span>
+        </button>
+        <button class="icon-btn" id="importBtn" title="匯入書單備份">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="btn-text">匯入</span>
+        </button>
+        <input type="file" id="importInput" accept="application/json" />
+        <button class="icon-btn square" id="themeToggle" title="切換深色／淺色模式" aria-label="切換深色／淺色模式"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 數據儀表板 -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">累計閱讀</div>
+        <div class="stat-value"><span id="statTotal">0</span><span class="stat-unit">本</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">本月紀錄</div>
+        <div class="stat-value"><span id="statMonth">0</span><span class="stat-unit">本</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">平均評分</div>
+        <div class="stat-value"><span id="statAvg">—</span><span class="stat-unit">/ 5.0</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">累計留言</div>
+        <div class="stat-value"><span id="statComments">0</span><span class="stat-unit">則</span></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- 左側：表單 + 排行榜 -->
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-title">
+            <span id="formHeading">寫下新的書誌</span>
+            <button type="button" class="cancel-edit" id="cancelEditBtn">取消編輯</button>
+          </div>
+
+          <form id="bookForm">
+            <input type="hidden" id="editId" value="" />
+
+            <div class="form-group">
+              <label for="title">書名 *</label>
+              <input type="text" id="title" placeholder="例如：原子習慣" required />
+            </div>
+
+            <div class="form-group">
+              <label for="author">作者 *</label>
+              <input type="text" id="author" placeholder="例如：詹姆斯．克利爾" required />
+            </div>
+
+            <div class="form-group">
+              <label for="category">分類</label>
+              <select id="category">
+                <option value="文學小說">文學小說</option>
+                <option value="心理成長">心理成長</option>
+                <option value="商業理財">商業理財</option>
+                <option value="歷史人文">歷史人文</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>推薦評分</label>
+              <div class="star-picker" id="starPicker"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="review">閱讀心得／摘錄</label>
+              <textarea id="review" placeholder="記下打動你的句子、靈感或思考..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">收錄至書誌</button>
+          </form>
+        </section>
+
+        <!-- 評分排行榜 -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>評分排行榜</span>
+            <span class="panel-subtitle">TOP RATED</span>
+          </div>
+          <div class="rank-list" id="rankList"></div>
+        </section>
+      </aside>
+
+      <!-- 右側：工具列與書單 -->
+      <section>
+        <div class="toolbar">
+          <div class="toolbar-top">
+            <div class="search-wrap">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchInput" class="search-input" placeholder="搜尋書名、作者、心得或留言..." />
+            </div>
+            <select id="sortSelect" class="sort-select" aria-label="排序方式">
+              <option value="newest">排序：最新紀錄</option>
+              <option value="rating_desc">排序：評分由高到低</option>
+              <option value="rating_asc">排序：評分由低到高</option>
+              <option value="comments_desc">排序：留言最多</option>
+            </select>
+          </div>
+          <div class="filter-pills" id="filterPills">
+            <button type="button" class="pill active" data-cat="全部">全部</button>
+            <button type="button" class="pill" data-cat="文學小說">文學小說</button>
+            <button type="button" class="pill" data-cat="心理成長">心理成長</button>
+            <button type="button" class="pill" data-cat="商業理財">商業理財</button>
+            <button type="button" class="pill" data-cat="歷史人文">歷史人文</button>
+            <button type="button" class="pill" data-cat="其他">其他</button>
+          </div>
+        </div>
+
+        <div class="book-list" id="bookList"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'my_reading_list';
+    const THEME_KEY = 'my_reading_theme';
+
+    const ICONS = {
+      sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+      moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+      star: (size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      comment: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      book: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+    };
+
+    let currentRating = 5;
+    let currentFilter = '全部';
+    let currentSort = 'newest';
+    const openCommentIds = new Set();
+    let toastTimer = null;
+
+    const bookForm = document.getElementById('bookForm');
+    const bookList = document.getElementById('bookList');
+    const rankList = document.getElementById('rankList');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const filterPills = document.getElementById('filterPills');
+    const starPicker = document.getElementById('starPicker');
+    const themeToggle = document.getElementById('themeToggle');
+    const editIdInput = document.getElementById('editId');
+    const formHeading = document.getElementById('formHeading');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+    // 主題切換
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    themeToggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    // 建立星星選擇器
+    function initStarPicker() {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<button type="button" class="star-btn active" data-value="${i}" aria-label="${i} 顆星">${ICONS.star(20)}</button>`;
+      }
+      html += `<span class="star-label" id="starLabel">5 / 5</span>`;
+      starPicker.innerHTML = html;
+
+      starPicker.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', () => setStars(Number(btn.dataset.value)));
+      });
+    }
+
+    function setStars(val) {
+      currentRating = val;
+      starPicker.querySelectorAll('.star-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.value) <= val);
+      });
+      document.getElementById('starLabel').textContent = `${val} / 5`;
+    }
+
+    function renderCardStars(rating) {
+      const r = Number(rating) || 5;
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="${i <= r ? 'filled' : 'empty'}">${ICONS.star(14)}</span>`;
+      }
+      return `${html}<span class="score-num">${r}.0</span>`;
+    }
+
+    // 資料讀寫
+    function getBooks() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (!data) return [];
+      try {
+        return JSON.parse(data).map(b => ({
+          ...b,
+          rating: Number(b.rating) || 5,
+          comments: Array.isArray(b.comments) ? b.comments : []
+        }));
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBooks(books) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    }
+
+    function escapeHTML(str = '') {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[m]);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // 更新儀表板
+    function updateStats(books) {
+      document.getElementById('statTotal').textContent = books.length;
+      const now = new Date();
+      const monthPrefix = `${now.getFullYear()}/${now.getMonth() + 1}/`;
+      document.getElementById('statMonth').textContent = books.filter(b => (b.date || '').startsWith(monthPrefix)).length;
+
+      if (books.length === 0) {
+        document.getElementById('statAvg').textContent = '—';
+      } else {
+        const avg = books.reduce((sum, b) => sum + b.rating, 0) / books.length;
+        document.getElementById('statAvg').textContent = avg.toFixed(1);
+      }
+
+      const totalComments = books.reduce((sum, b) => sum + b.comments.length, 0);
+      document.getElementById('statComments').textContent = totalComments;
+    }
+
+    // 渲染排行榜
+    function renderRanking(books) {
+      if (books.length === 0) {
+        rankList.innerHTML = '<div class="rank-empty">新增書誌後將自動產生排行榜</div>';
+        return;
+      }
+      const topBooks = [...books]
+        .sort((a, b) => b.rating - a.rating || b.comments.length - a.comments.length || b.id - a.id)
+        .slice(0, 5);
+
+      rankList.innerHTML = topBooks.map((book, idx) => `
+        <div class="rank-item ${idx === 0 ? 'top-1' : ''}" onclick="jumpToBook(${book.id})">
+          <div class="rank-num">0${idx + 1}</div>
+          <div class="rank-info">
+            <div class="rank-title">${escapeHTML(book.title)}</div>
+            <div class="rank-bar-track">
+              <div class="rank-bar-fill" style="width: ${(book.rating / 5) * 100}%"></div>
+            </div>
+          </div>
+          <div class="rank-score">${book.rating}.0 分</div>
+        </div>
+      `).join('');
+    }
+
+    function jumpToBook(id) {
+      const el = document.getElementById(`book-${id}`);
+      if (!el) {
+        showToast('目前篩選條件下未顯示這本書');
+        return;
+      }
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('highlight');
+      setTimeout(() => el.classList.remove('highlight'), 1400);
+    }
+
+    // 渲染書單
+    function renderAll() {
+      const allBooks = getBooks();
+      updateStats(allBooks);
+      renderRanking(allBooks);
+
+      const keyword = searchInput.value.trim().toLowerCase();
+      let list = allBooks.filter(book => {
+        const catMatch = currentFilter === '全部' || (book.category || '其他') === currentFilter;
+        const commentMatch = book.comments.some(c =>
+          c.name.toLowerCase().includes(keyword) || c.text.toLowerCase().includes(keyword)
+        );
+        const textMatch = !keyword ||
+          book.title.toLowerCase().includes(keyword) ||
+          book.author.toLowerCase().includes(keyword) ||
+          (book.review || '').toLowerCase().includes(keyword) ||
+          commentMatch;
+        return catMatch && textMatch;
+      });
+
+      if (currentSort === 'rating_desc') {
+        list.sort((a, b) => b.rating - a.rating || b.id - a.id);
+      } else if (currentSort === 'rating_asc') {
+        list.sort((a, b) => a.rating - b.rating || b.id - a.id);
+      } else if (currentSort === 'comments_desc') {
+        list.sort((a, b) => b.comments.length - a.comments.length || b.id - a.id);
+      } else {
+        list.sort((a, b) => b.id - a.id);
+      }
+
+      if (list.length === 0) {
+        bookList.innerHTML = `
+          <div class="empty-state">
+            <div style="display:flex;justify-content:center;opacity:0.45;">${ICONS.book}</div>
+            <p>${allBooks.length === 0 ? '書架還是空的，在左側收錄你的第一本書誌吧。' : '找不到符合條件的書誌。'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      bookList.innerHTML = list.map(book => {
+        const isOpen = openCommentIds.has(book.id);
+        const commentsHTML = book.comments.length === 0
+          ? '<div class="comment-empty">目前還沒有留言，成為第一個分享想法的人吧。</div>'
+          : `<div class="comment-list">${book.comments.map(c => `
+              <div class="comment-item">
+                <div class="comment-meta">
+                  <span><span class="comment-author">${escapeHTML(c.name)}</span> · ${escapeHTML(c.date)}</span>
+                  <button type="button" class="comment-del" onclick="deleteComment(${book.id}, ${c.id})">刪除</button>
+                </div>
+                <div class="comment-body">${escapeHTML(c.text)}</div>
+              </div>
+            `).join('')}</div>`;
+
+        return `
+          <article class="book-card" id="book-${book.id}">
+            <div class="card-top">
+              <span class="category-tag">${escapeHTML(book.category || '其他')}</span>
+              <span class="card-stars">${renderCardStars(book.rating)}</span>
+            </div>
+            <h2 class="book-title">${escapeHTML(book.title)}</h2>
+            <div class="book-author">${escapeHTML(book.author)}</div>
+            ${book.review ? `<div class="book-review">${escapeHTML(book.review)}</div>` : ''}
+            <div class="card-footer">
+              <span>紀錄於 ${escapeHTML(book.date || '')}</span>
+              <div class="card-actions">
+                <button type="button" class="action-btn" onclick="toggleComments(${book.id})">
+                  ${ICONS.comment}
+                  <span>留言 (${book.comments.length})</span>
+                </button>
+                <button type="button" class="action-btn" onclick="startEdit(${book.id})">編輯</button>
+                <button type="button" class="action-btn delete" onclick="deleteBook(${book.id})">刪除</button>
+              </div>
+            </div>
+            <div class="comments-section ${isOpen ? 'open' : ''}">
+              ${commentsHTML}
+              <form class="comment-form" onsubmit="addComment(event, ${book.id})">
+                <input type="text" name="cname" placeholder="你的暱稱" required />
+                <input type="text" name="ctext" placeholder="寫下你的留言..." required />
+                <button type="submit" class="comment-submit">送出留言</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 留言功能
+    function toggleComments(bookId) {
+      if (openCommentIds.has(bookId)) {
+        openCommentIds.delete(bookId);
+      } else {
+        openCommentIds.add(bookId);
+      }
+      renderAll();
+    }
+
+    function addComment(e, bookId) {
+      e.preventDefault();
+      const form = e.target;
+      const name = form.cname.value.trim();
+      const text = form.ctext.value.trim();
+      if (!name || !text) return;
+
+      const books = getBooks();
+      const target = books.find(b => b.id === bookId);
+      if (!target) return;
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+      target.comments.push({ id: Date.now(), name, text, date: dateStr });
+      saveBooks(books);
+      openCommentIds.add(bookId);
+      renderAll();
+      showToast('已新增留言');
+    }
+
+    function deleteComment(bookId, commentId) {
+      const books = getBooks();
+      const target = books.find(b => b.id === bookId);
+      if (!target) return;
+      target.comments = target.comments.filter(c => c.id !== commentId);
+      saveBooks(books);
+      renderAll();
+      showToast('已刪除留言');
+    }
+
+    // 表單新增 / 編輯
+    function resetFormMode() {
+      editIdInput.value = '';
+      formHeading.textContent = '寫下新的書誌';
+      submitBtn.textContent = '收錄至書誌';
+      cancelEditBtn.style.display = 'none';
+      bookForm.reset();
+      setStars(5);
+    }
+
+    cancelEditBtn.addEventListener('click', resetFormMode);
+
+    bookForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const author = document.getElementById('author').value.trim();
+      const category = document.getElementById('category').value;
+      const review = document.getElementById('review').value.trim();
+      if (!title || !author) return;
+
+      const books = getBooks();
+      const editId = editIdInput.value;
+
+      if (editId) {
+        const idx = books.findIndex(b => String(b.id) === editId);
+        if (idx !== -1) {
+          books[idx] = { ...books[idx], title, author, category, rating: currentRating, review };
+          saveBooks(books);
+          showToast('已儲存書誌變更');
+        }
+      } else {
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+        books.unshift({ id: Date.now(), title, author, category, rating: currentRating, review, date: dateStr, comments: [] });
+        saveBooks(books);
+        showToast('已收錄至書誌');
+      }
+
+      resetFormMode();
+      renderAll();
+    });
+
+    function startEdit(id) {
+      const book = getBooks().find(b => b.id === id);
+      if (!book) return;
+      editIdInput.value = String(book.id);
+      document.getElementById('title').value = book.title;
+      document.getElementById('author').value = book.author;
+      document.getElementById('category').value = book.category || '其他';
+      document.getElementById('review').value = book.review || '';
+      setStars(book.rating);
+      formHeading.textContent = '編輯書誌';
+      submitBtn.textContent = '儲存變更';
+      cancelEditBtn.style.display = 'inline';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteBook(id) {
+      if (!confirm('確定要刪除這篇書誌及其所有留言嗎？')) return;
+      saveBooks(getBooks().filter(b => b.id !== id));
+      openCommentIds.delete(id);
+      if (editIdInput.value === String(id)) resetFormMode();
+      renderAll();
+      showToast('已刪除書誌');
+    }
+
+    // 匯出與匯入 JSON 備份
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const data = JSON.stringify(getBooks(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reading-journal-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已下載備份檔案');
+    });
+
+    const importInput = document.getElementById('importInput');
+    document.getElementById('importBtn').addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          saveBooks(parsed);
+          renderAll();
+          showToast(`已匯入 ${parsed.length} 筆書誌`);
+        } catch {
+          showToast('備份檔格式不正確');
+        }
+        importInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // 篩選、搜尋與排序
+    searchInput.addEventListener('input', renderAll);
+    sortSelect.addEventListener('change', e => {
+      currentSort = e.target.value;
+      renderAll();
+    });
+    filterPills.addEventListener('click', e => {
+      if (!e.target.classList.contains('pill')) return;
+      filterPills.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      currentFilter = e.target.dataset.cat;
+      renderAll();
+    });
+
+    initStarPicker();
+    renderAll();
+  </script>
+</body>
+</html>
