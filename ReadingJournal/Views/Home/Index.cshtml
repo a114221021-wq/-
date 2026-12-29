@@ -1,8 +1,137 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "首頁";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<style>
+    .reading-hero {
+        background: linear-gradient(135deg, #eef4ff 0%, #fff7e8 100%);
+        border: 1px solid #dbe5f5;
+        border-radius: 1.25rem;
+    }
+
+    .reading-hero .hero-icon {
+        font-size: 3.5rem;
+        line-height: 1;
+    }
+
+    .feature-card {
+        border: 1px solid #e3e8f0;
+        border-radius: 1rem;
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 .75rem 1.5rem rgba(31, 55, 99, .12);
+    }
+
+    .feature-icon {
+        font-size: 2rem;
+        line-height: 1;
+    }
+
+    .reading-tip {
+        min-height: 3rem;
+    }
+</style>
+
+<section class="reading-hero px-4 py-5 px-md-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-md-8">
+            <p class="text-primary fw-bold mb-2">ASP.NET Core MVC 期末專題</p>
+            <h1 class="display-5 fw-bold mb-3">📚 閱記 Reading Journal</h1>
+            <p class="lead mb-4">
+                記錄讀過的書、留下評分與心得，
+                也能透過留言和讀者分享閱讀想法。
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Books" asp-action="Index" class="btn btn-primary btn-lg">
+                    進入閱記書庫
+                </a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary btn-lg">
+                    會員登入
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center" aria-hidden="true">
+            <div class="hero-icon mb-3">📖</div>
+            <p class="text-muted mb-0">收藏書籍・評分心得・留言互動</p>
+        </div>
+    </div>
+</section>
+
+<section class="row row-cols-1 row-cols-md-3 g-4 mb-4" aria-label="主要功能">
+    <div class="col">
+        <article class="feature-card h-100 bg-white p-4">
+            <div class="feature-icon mb-3" aria-hidden="true">🗂️</div>
+            <h2 class="h5 fw-bold">書籍收藏</h2>
+            <p class="text-muted mb-0">
+                新增、編輯與刪除書籍，並用關鍵字搜尋或依分類篩選。
+            </p>
+        </article>
+    </div>
+    <div class="col">
+        <article class="feature-card h-100 bg-white p-4">
+            <div class="feature-icon mb-3" aria-hidden="true">⭐</div>
+            <h2 class="h5 fw-bold">評分與心得</h2>
+            <p class="text-muted mb-0">
+                為每本書留下 1 到 5 星評分，記錄閱讀後最真實的想法。
+            </p>
+        </article>
+    </div>
+    <div class="col">
+        <article class="feature-card h-100 bg-white p-4">
+            <div class="feature-icon mb-3" aria-hidden="true">💬</div>
+            <h2 class="h5 fw-bold">留言互動</h2>
+            <p class="text-muted mb-0">
+                在書籍詳情頁留下留言，讓閱讀心得不只是自己看的紀錄。
+            </p>
+        </article>
+    </div>
+</section>
+
+<section class="card border-0 bg-light mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="h5 fw-bold mb-2">使用方式</h2>
+                <p class="mb-0 text-muted">
+                    先瀏覽書庫，登入後即可新增書籍、撰寫心得與參與留言。
+                </p>
+            </div>
+            <button type="button" id="readingTipButton" class="btn btn-outline-secondary">
+                抽一則閱讀小提示
+            </button>
+        </div>
+        <p id="readingTip" class="reading-tip alert bg-white border mt-3 mb-0" aria-live="polite">
+            按下按鈕，看看今天適合怎麼開始閱讀。
+        </p>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const tips = [
+                "先讀 10 分鐘就好，不需要一次讀完整章。",
+                "讀到喜歡的一句話時，把它寫進心得裡。",
+                "給書評分前，先想想它最打動你的地方。",
+                "讀完一本書後，留下一則留言分享你的想法。",
+                "不知道讀什麼時，可以先用分類篩選書庫。"
+            ];
+            const button = document.getElementById("readingTipButton");
+            const tip = document.getElementById("readingTip");
+            let lastIndex = -1;
+
+            button.addEventListener("click", () => {
+                let index;
+                do {
+                    index = Math.floor(Math.random() * tips.length);
+                } while (index === lastIndex && tips.length > 1);
+
+                lastIndex = index;
+                tip.textContent = tips[index];
+            });
+        })();
+    </script>
+}

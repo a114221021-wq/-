@@ -17,29 +17,42 @@
             @(new string('★', Model.Rating))@(new string('☆', 5 - Model.Rating))
         </p>
         <p class="card-text">@(string.IsNullOrWhiteSpace(Model.Review) ? "尚無心得" : Model.Review)</p>
-        <hr />
-        <div class="d-flex gap-2">
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">編輯</a>
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('確定要刪除這本書嗎？');">
-                <button type="submit" class="btn btn-outline-danger">刪除</button>
-            </form>
-        </div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <hr />
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">編輯</a>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('確定要刪除這本書嗎？');">
+                    <button type="submit" class="btn btn-outline-danger">刪除</button>
+                </form>
+            </div>
+        }
     </div>
 </div>
 
 <div class="card shadow-sm">
     <div class="card-header fw-bold">💬 讀者留言 (@Model.Comments.Count)</div>
     <div class="card-body">
-        <form asp-action="AddComment" method="post" class="mb-4">
-            <input type="hidden" name="bookId" value="@Model.Id" />
-            <div class="mb-2">
-                <input type="text" name="authorName" class="form-control" placeholder="你的暱稱（可留空，預設顯示帳號或匿名讀者）" />
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-action="AddComment" method="post" class="mb-4">
+                <input type="hidden" name="bookId" value="@Model.Id" />
+                <div class="mb-2">
+                    <input type="text" name="authorName" class="form-control" placeholder="你的暱稱（可留空，預設顯示帳號）" />
+                </div>
+                <div class="mb-2">
+                    <textarea name="content" class="form-control" rows="2" placeholder="寫下你的想法..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">送出留言</button>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-light border mb-4">
+                登入後即可留言，和其他讀者一起討論這本書。
+                <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path" class="btn btn-primary btn-sm ms-2">前往登入</a>
             </div>
-            <div class="mb-2">
-                <textarea name="content" class="form-control" rows="2" placeholder="寫下你的想法..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">送出留言</button>
-        </form>
+        }
 
         @foreach (var c in Model.Comments.OrderByDescending(x => x.CreatedAt))
         {

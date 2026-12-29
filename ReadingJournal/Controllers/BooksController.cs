@@ -120,8 +120,9 @@ namespace ReadingJournal.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // 8. 新增留言 (POST: /Books/AddComment)
+        // 8. 新增留言 (POST: /Books/AddComment) (需要登入)
         [HttpPost]
+        [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddComment(int bookId, string content, string? authorName)
         {
