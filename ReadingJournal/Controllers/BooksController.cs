@@ -43,6 +43,7 @@ namespace ReadingJournal.Controllers
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (book == null) return NotFound();
+            ViewBag.RecommendedBooks = await GetRecommendedBooksAsync(book, 3);
             return View(book);
         }
 
@@ -138,5 +139,33 @@ namespace ReadingJournal.Controllers
             }
             return RedirectToAction(nameof(Details), new { id = bookId });
         }
+        private async Task<List<Book>> GetRecommendedBooksAsync(Book currentBook, int count = 3)
+{
+    // 1. 先找同類別、排除自己、依評分與留言數排序
+    var recommended = await _context.Books
+        .Include(b => b.Comments)
+        .Where(b => b.Id != currentBook.Id && b.Category == currentBook.Category)
+        .OrderByDescending(b => b.Rating)
+        .ThenByDescending(b => b.Comments.Count)
+        .Take(count)
+        .ToListAsync();
+
+    // 2. 如果同類別不夠 3 本，用全站高分書補滿（冷啟動防呆）
+    if (recommended.Count < count)
+    {
+        var excludeIds = recommended.Select(b => b.Id).Append(currentBook.Id).ToList();
+        var fallback = await _context.Books
+            .Include(b => b.Comments)
+            .Where(b => !excludeIds.Contains(b.Id))
+            .OrderByDescending(b => b.Rating)
+            .ThenByDescending(b => b.Comments.Count)
+            .Take(count - recommended.Count)
+            .ToListAsync();
+
+        recommended.AddRange(fallback);
+    }
+
+    return recommended;
+}
     }
 }
