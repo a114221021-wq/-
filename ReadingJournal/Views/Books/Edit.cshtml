@@ -1,0 +1,40 @@
+@model ReadingJournal.Models.Book
+
+@{
+    ViewData["Title"] = "編輯書籍";
+}
+
+<h2 class="fw-bold mb-4">編輯書籍</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label">書名</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Author" class="form-label">作者</label>
+                <input asp-for="Author" class="form-control" />
+                <span asp-validation-for="Author" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Category" class="form-label">分類</label>
+                <input asp-for="Category" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Rating" class="form-label">評分 (1-5)</label>
+                <input asp-for="Rating" type="number" min="1" max="5" class="form-control" />
+                <span asp-validation-for="Rating" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Review" class="form-label">閱讀心得</label>
+                <textarea asp-for="Review" class="form-control" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">更新</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary ms-2">取消</a>
+        </form>
+    </div>
+</div>

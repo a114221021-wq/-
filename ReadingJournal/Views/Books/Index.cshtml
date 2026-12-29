@@ -1,0 +1,64 @@
+@model IEnumerable<ReadingJournal.Models.Book>
+
+@{
+    ViewData["Title"] = "閱記 — 書籍列表";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold">📚 閱記書庫</h1>
+    <a asp-action="Create" class="btn btn-primary">+ 新增書籍</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="searchString" class="form-control" placeholder="搜尋書名或作者..." />
+    </div>
+    <div class="col-md-4">
+        <select name="category" class="form-select">
+            <option value="">所有分類</option>
+            @if (ViewBag.Categories != null)
+            {
+                foreach (var cat in ViewBag.Categories)
+                {
+                    <option value="@cat">@cat</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-outline-secondary w-100">篩選</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border text-center py-5">
+        <p class="mb-2">目前還沒有任何書籍紀錄。</p>
+        <a asp-action="Create" class="btn btn-sm btn-primary">新增第一本書</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">@item.Category</span>
+                        <h5 class="card-title fw-bold">@item.Title</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">@item.Author</h6>
+                        <p class="mb-2 text-warning">
+                            @(new string('★', item.Rating))@(new string('☆', 5 - item.Rating))
+                        </p>
+                        <p class="card-text text-truncate">@item.Review</p>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                        <small class="text-muted">💬 @item.Comments.Count 則留言</small>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">查看詳情</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
